@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A.D.Gad | Medical Mind</title>
+
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+
+<style>
+
+/* ===== عام ===== */
+body {
+    margin:0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #4da4d3, #1e6fa8);
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+}
+
+/* ===== الهيدر ===== */
+header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding: 25px;
+    background: rgba(0,0,0,0.2);
+    backdrop-filter: blur(6px);
+    flex-wrap: wrap;
+}
+
+header img { width:55px; height:55px; }
+
+header h1 { margin:0; font-size:2.2em; }
+
+header p { margin:0; font-size:1em; opacity:0.9; }
+
+/* ===== الأزرار ===== */
+.buttons { margin: 25px 0; }
+
+.buttons button {
+    padding:12px 28px;
+    margin:10px;
+    border:none;
+    border-radius:30px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+    background: linear-gradient(90deg,#1dd1a1,#10ac84);
+    color:white;
+    transition: all 0.3s ease;
+}
+
+.buttons button:hover { transform: scale(1.05); }
+
+/* ===== كارت المحتوى ===== */
+#main-content {
+    margin: 30px auto;
+    padding: 30px;
+    width:90%;
+    max-width:900px;
+    background: white;
+    color:#333;
+    border-radius:15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+#main-content h2 {
+    font-size:1.8em;
+    margin-bottom:25px;
+    color:#1e6fa8;
+}
+
+/* ===== أزرار الكويز ===== */
+#main-content button {
+    display:block;
+    margin:12px auto;
+    width:100%;
+    max-width:450px;
+    background:#ff6b81;
+    color:white;
+    border:none;
+    padding:12px;
+    border-radius:8px;
+    font-size:15px;
+    cursor:pointer;
+    transition: all 0.2s ease;
+}
+
+#main-content button:hover {
+    background:#ff4757;
+    transform: scale(1.02);
+}
+
+#result {
+    font-weight:bold;
+    font-size:1.3em;
+    margin-top:20px;
+}
+
+.correct { color: #2ecc71; }
+.wrong { color: #e74c3c; }
+
+/* ===== موبايل ===== */
+@media (max-width: 768px) {
+    header { flex-direction: column; gap: 8px; }
+    header h1 { font-size: 1.7em; }
+    #main-content { padding: 20px; width:95%; }
+    #main-content h2 { font-size:1.4em; }
+    .buttons button { width: 90%; }
+}
+
+@media (max-width: 480px) {
+    header h1 { font-size:1.4em; }
+    #main-content { padding:15px; }
+    #main-content button { font-size:14px; padding:10px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="logo.png" alt="A.D.Gad Logo">
+  <div>
+    <h1>🫀 Medical Mind</h1>
+    <p>Interactive Cardiovascular Terminology</p>
+  </div>
+</header>
+
+<div class="buttons">
+  <button onclick="showMap()">Interactive Map</button>
+  <button onclick="startQuiz()">Take Quiz</button>
+</div>
+
+<div id="main-content"></div>
+
+<script>
+
+let termsData = [
+
+{ id:1, name:"Inferior Vena Cava", category:"Blood Vessels",
+definition:"Large vein carrying deoxygenated blood from lower body to heart" },
+
+{ id:2, name:"Superior Vena Cava", category:"Blood Vessels",
+definition:"Large vein carrying blood from upper body to heart" },
+
+{ id:3, name:"Angiogram", category:"Diagnostic & Procedures",
+definition:"Imaging test showing blood vessels using X-ray or CT" },
+
+{ id:4, name:"Ischemia", category:"Blood Vessels",
+definition:"Lack of blood flow to tissues" },
+
+{ id:5, name:"Atherosclerosis", category:"Blood Vessels",
+definition:"Hardening of arteries due to plaque buildup" },
+
+{ id:6, name:"Mitral Valve", category:"Heart Structure",
+definition:"Valve between left atrium and left ventricle" },
+
+{ id:7, name:"Endocarditis", category:"Heart Structure",
+definition:"Inflammation of inner heart lining" },
+
+{ id:8, name:"Pericarditis", category:"Heart Structure",
+definition:"Inflammation of pericardium" },
+
+{ id:9, name:"Myocarditis", category:"Heart Structure",
+definition:"Inflammation of heart muscle" },
+
+{ id:10, name:"Cardiomegaly", category:"Heart Structure",
+definition:"Enlarged heart" },
+
+{ id:11, name:"Systole", category:"Heart Function",
+definition:"Heart contraction phase" },
+
+{ id:12, name:"Diastole", category:"Heart Function",
+definition:"Heart relaxation phase" },
+
+{ id:13, name:"Heart Rate", category:"Heart Function",
+definition:"Number of heart beats per minute" },
+
+{ id:14, name:"Auscultation", category:"Heart Function",
+definition:"Listening to heart using stethoscope" },
+
+{ id:15, name:"Palpitations", category:"Heart Function",
+definition:"Rapid or irregular heartbeat felt by patient" },
+
+{ id:16, name:"Bradycardia", category:"Heart Rate Disorders",
+definition:"Heart rate below 50 bpm" },
+
+{ id:17, name:"Tachycardia", category:"Heart Rate Disorders",
+definition:"Heart rate above 100 bpm" },
+
+{ id:18, name:"Polycythemia", category:"Blood & Oxygen Conditions",
+definition:"Excess production of blood cells" },
+
+{ id:19, name:"Cyanosis", category:"Blood & Oxygen Conditions",
+definition:"Blue discoloration due to low oxygen" },
+
+{ id:20, name:"Hypertension", category:"Blood & Oxygen Conditions",
+definition:"Abnormally high blood pressure" },
+
+{ id:21, name:"Echocardiogram", category:"Diagnostic & Procedures",
+definition:"Ultrasound image of the heart" },
+
+{ id:22, name:"Pericardiocentesis", category:"Diagnostic & Procedures",
+definition:"Surgical puncture to remove fluid from pericardium" }
+
+];
+
+function showMap() {
+
+document.getElementById("main-content").innerHTML =
+'<div id="network" style="height:600px;"></div><div id="info" style="margin-top:20px;"></div>';
+
+let nodes = new vis.DataSet([
+{ id: 0, label: "🫀 Cardiovascular\nTerminology",
+shape: "circle", size: 35, color: "#ff4b2b",
+font: { color: "white", size:18 } }
+]);
+
+let edges = new vis.DataSet([]);
+let categoryNodes = {};
+let nextId = 100;
+
+termsData.forEach(term => {
+if(!categoryNodes[term.category]){
+categoryNodes[term.category] = nextId;
+nodes.add({ id: nextId, label: term.category, color: "#ff9f43",
+shape: "dot", size: 25 });
+edges.add({ from: 0, to: nextId });
+nextId++;
+}
+});
+
+termsData.forEach(term => {
+nodes.add({ id: term.id, label: term.name,
+shape:"dot", size:18, color: "#48dbfb" });
+edges.add({ from: categoryNodes[term.category], to: term.id });
+});
+
+let container = document.getElementById("network");
+let data = { nodes: nodes, edges: edges };
+let options = { physics: { stabilization: true } };
+
+let network = new vis.Network(container, data, options);
+
+network.on("click", function(params){
+if(params.nodes.length > 0){
+let term = termsData.find(t => t.id === params.nodes[0]);
+if(term){
+document.getElementById("info").innerHTML =
+`<h2>${term.name}</h2>
+<p><b>Category:</b> ${term.category}</p>
+<p>${term.definition}</p>`;
+}
+}
+});
+}
+
+let currentQuestion = null;
+
+function startQuiz(){
+
+currentQuestion = termsData[Math.floor(Math.random()*termsData.length)];
+let correct = currentQuestion.definition;
+
+let otherDefs = termsData
+.filter(t=>t.definition!==correct)
+.sort(()=>0.5-Math.random())
+.slice(0,3)
+.map(t=>t.definition);
+
+let options = [correct, ...otherDefs].sort(()=>0.5-Math.random());
+
+document.getElementById("main-content").innerHTML =
+`<h2>${currentQuestion.name}</h2>
+${options.map(opt=>`
+<button onclick="checkAnswer('${opt.replace(/'/g,"\\'")}','${correct.replace(/'/g,"\\'")}')">
+${opt}
+</button>`).join("")}
+<div id="result"></div>
+<button id="nextBtn" onclick="startQuiz()" style="display:none;margin-top:15px;background:#1dd1a1;">
+Next Question ➡
+</button>`;
+}
+
+
+function checkAnswer(selected,correct){
+
+let resultDiv = document.getElementById("result");
+let nextBtn = document.getElementById("nextBtn");
+
+if(selected===correct){
+resultDiv.innerHTML =
+`<span class="correct">✅ Correct Answer!</span>`;
+}else{
+resultDiv.innerHTML =
+`<span class="wrong">❌ Wrong Answer!</span>`;
+}
+
+nextBtn.style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
